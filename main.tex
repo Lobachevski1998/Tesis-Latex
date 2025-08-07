@@ -1,0 +1,1268 @@
+\documentclass[12pt]{article} % Tamaño de letra 12pt
+
+% Codificación y lenguaje
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{newunicodechar}
+\newunicodechar{́}{\'}
+
+% Fuente Times New Roman (textos y matemáticas)
+\usepackage{newtxtext}
+
+% Márgenes
+\usepackage{geometry}
+\geometry{left=3cm, right=2.5cm, top=2.5cm, bottom=2.5cm}
+
+% Interlineado 1.5
+\usepackage{setspace}
+\onehalfspacing
+
+% Sangría de primera línea de 1.25 cm
+\setlength{\parindent}{1.25cm}
+
+% Justificado por defecto (LaTeX ya lo hace)
+
+% Numeración de página centrada en la parte inferior
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Matemáticas
+\usepackage{amsmath, amssymb, amsthm}
+
+% Gráficos e imágenes
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{array}
+
+% Navegación y referencias
+\usepackage{hyperref}
+\usepackage{cleveref}
+
+% Código fuente
+\usepackage{listings}
+\lstset{
+  basicstyle=\ttfamily\small,
+  numbers=left,
+  numberstyle=\tiny,
+  stepnumber=1,
+  numbersep=5pt,
+  frame=single,
+  language=Python
+}
+
+% Entornos de teorema, definición, etc.
+\newtheorem{theorem}{Teorema}[section]
+\newtheorem{definition}[theorem]{Definición}
+\newtheorem{lemma}[theorem]{Lema}
+\newtheorem{corollary}[theorem]{Corolario}
+
+
+% Datos para portada (modifica según tu universidad)
+\title{Título de la Tesis}
+\author{Tu Nombre Completo}
+\date{Mayo 2025}
+\newcommand{\tutor}{Nombre del Tutor}
+
+\begin{document}
+
+% Portada
+\begin{titlepage}
+    \centering
+    {\scshape\LARGE Universidad Nombre \par}
+    \vspace{1.5cm}
+    {\huge\bfseries Título de la Tesis\par}
+    \vspace{2cm}
+    {\Large Licenciatura en Fisicomatemáticas\par}
+    \vfill
+    {\Large Autor: \par}
+    {\Large \textbf{Tu Nombre Completo}\par}
+    \vspace{1cm}
+    {\Large Tutor: \par}
+    {\Large \textbf{\tutor}\par}
+    \vfill
+    {\large Mayo 2025\par}
+\end{titlepage}
+
+% Resumen
+\begin{abstract}
+Aquí va el resumen de tu tesis, un párrafo breve que describa el objetivo y resultados principales.
+\end{abstract}
+
+% Índice
+\tableofcontents
+\clearpage
+
+% Capítulos
+\section{Introducción}
+La dinámica de sistemas no lineales estudia la evolución temporal de sistemas definidos por ecuaciones diferenciales o en diferencias cuya respuesta no es proporcional a las condiciones iniciales ni a las fuerzas aplicadas, lo que implica la ausencia del principio de superposición. Estos sistemas exhiben comportamientos complejos como bifurcaciones, atractores extraños y caos determinista, fenómenos que no pueden ser explicados mediante análisis lineales convencionales.
+
+\vspace{0.5cm}
+En esta tesis se analizan tres sistemas dinámicos no lineales: el sistema de Dixon, el sistema de Chua y una variante modificada del sistema de Dixon.
+
+\vspace{0.5cm}
+Además, se investiga el efecto de acoplar estos sistemas mediante tres esquemas distintos de acoplamiento lineal, con el propósito de estudiar las dinámicas emergentes, incluyendo sincronización y transiciones dinámicas, en sistemas no lineales acoplados.
+
+\vspace{0.5cm}
+El sistema de Chua es uno de los sistemas dinámicos no lineales más estudiados en la teoría del caos y en circuitos electrónicos. Fue introducido por Leon O. Chua en la década de 1980 como un circuito eléctrico autónomo sencillo capaz de exhibir comportamiento caótico. El circuito de Chua se compone principalmente de dos condensadores, una bobina, una resistencia variable y un elemento no lineal conocido como el diodo de Chua, que presenta una característica resistiva negativa o lineal por partes. Esta no linealidad es responsable de la retroalimentación que mantiene oscilando el sistema y genera atractores extraños y bifurcaciones características del caos determinista. Desde su introducción, el circuito de Chua se ha convertido en un paradigma para el estudio experimental y teórico de sistemas caóticos, permitiendo observar fenómenos como la cascada de duplicación de periodo y la coexistencia de múltiples atractores. Además, ha servido como base para el desarrollo de variantes y modificaciones que exploran diferentes comportamientos dinámicos y aplicaciones prácticas en electrónica y comunicaciones.
+
+\vspace{0.5cm}
+El sistema de Dixon es un modelo dinámico bidimensional que ha sido utilizado para describir fenómenos físicos como el campo magnético de estrellas de neutrones. Debido a su naturaleza bidimensional, el sistema no exhibe caos en sentido estricto, pero sí presenta comportamientos dinámicos complejos como ciclos límite y bifurcaciones. Su simplicidad y características lo han hecho útil para estudiar sincronización y acoplamiento en sistemas no lineales, especialmente cuando se combina con sistemas de mayor dimensión que sí pueden presentar caos, como el sistema de Chua.
+
+\vspace{0.5cm}
+En la variante del sistema de Dixon que se utiliza en esta tesis se remueve la singularidad en el origen, obteniéndose un punto fijo y un ciclo límite.
+
+\vspace{0.5cm}
+El objetivo principal de esta tesis es estudiar el acoplamiento entre el sistema de Dixon, el sistema de Chua y la variante modificada del sistema de Dixon mediante métodos numéricos implementados en el lenguaje de programación Python. Este enfoque permite analizar las dinámicas emergentes, como sincronización y transiciones dinámicas, en sistemas no lineales acoplados, aprovechando la capacidad computacional y la flexibilidad que ofrece Python para la simulación y visualización de resultados.
+\section{Marco Teórico}
+
+\vspace{0.5cm}
+En esta tesis para describir los sistemas de acoplamiento de nuestros tres sistemas dinámicos, vamos a darla nociones matemáticas necesarias para explicar nuestro análisis.
+
+\subsection{Sistemas Dinámico}
+
+Consideremos un espacio de estados \( X \subseteq \mathbb{R}^n \), donde cada estado del sistema se representa por un vector dependiente del parametro \( t \)
+
+\[
+\mathbf{X(t)} = (x_1(t), x_2(t), \ldots, x_n(t)) \in X.
+\]
+
+La evolución temporal del sistema está dada por la ecuación diferencial ordinaria
+
+\[
+\frac{d\mathbf{X}}{dt} = F(\mathbf{X})
+\]
+
+donde
+
+\[
+F: X \to \mathbb{R}^n
+\]
+
+es una función que asigna a cada estado actual \(\mathbf{x}\) la tasa de cambio instantánea del estado.
+
+\vspace{0.5cm}
+Este sistema se denomina \emph{sistema dinámico autónomo}, ya que la función \(F\) no depende explícitamente del tiempo \(t\).
+
+En forma componente, el sistema se expresa como
+
+\[
+\frac{d\mathbf{x}}{dt} =
+\begin{cases}
+\displaystyle \frac{dx_1}{dt} = f_1(x_1, x_2, \ldots, x_n), \\
+\displaystyle \frac{dx_2}{dt} = f_2(x_1, x_2, \ldots, x_n), \\
+\displaystyle \vdots \\
+\displaystyle \frac{dx_n}{dt} = f_n(x_1, x_2, \ldots, x_n).
+\end{cases}
+\]
+
+La solución \(\mathbf{x}(t)\) de esta ecuación diferencial describe la trayectoria o evolución del sistema en el espacio \(X\) a lo largo del tiempo.
+
+\subsection*{Sistema Lineal}
+
+Un \textbf{sistema lineal} es un conjunto de ecuaciones o una relación matemática que cumple con las propiedades de aditividad y homogeneidad, es decir, satisface el principio de superposición. Esto significa que la respuesta del sistema a una combinación lineal de entradas es igual a la misma combinación lineal de las respuestas individuales a esas entradas. Matemáticamente, para un sistema lineal \( H \), si \( x_1 \) y \( x_2 \) son entradas con respuestas \( y_1 = H\{x_1\} \) y \( y_2 = H\{x_2\} \), entonces para cualesquiera escalares \( \alpha \) y \( \beta \) se cumple que
+
+\[
+H\{\alpha x_1 + \beta x_2\} = \alpha y_1 + \beta y_2.
+\]
+
+\vspace{0.5cm}
+Desde un punto de vista algebraico, un sistema lineal puede representarse como una transformación lineal entre espacios vectoriales. Sea \( \mathbf{X} \) un vector en un espacio vectorial \( W \), y considere una aplicación lineal \( f: W \to V \) definida por
+
+\[
+f(\mathbf{X}) = A \mathbf{X},
+\]
+
+donde \( A \) es una matriz que representa la transformación lineal \( f \) respecto a bases fijas de \( W \) y \( V \). La matriz \( A \) actúa sobre el vector \( \mathbf{X} \) mediante multiplicación matricial, produciendo un nuevo vector en \( V \).
+
+\subsection*{Eigenvalores y Eigenvectores}
+
+Sea \( V \) un espacio vectorial sobre un campo \( K \) y \( f: V \to V \) una transformación lineal. Un \textbf{eigenvector} (o vector propio) de \( f \) es un vector no nulo \( \mathbf{X} \in V \) tal que al aplicar \( f \) sobre él, el resultado es un múltiplo escalar del mismo vector, es decir,
+
+\[
+f(\mathbf{X}) = \lambda \mathbf{X},
+\]
+
+donde \( \lambda \in K \) es un escalar llamado \textbf{eigenvalor} (o valor propio) asociado a \( \mathbf{x} \).
+
+Esta relación indica que el vector \( \mathbf{x} \) no cambia su dirección bajo la transformación \( f \), sólo su magnitud se escala por \( \lambda \).
+
+\vspace{0.5cm}
+Dado \( A \in K^{n \times n} \) una matriz cuadrada, un vector \( \mathbf{X} \in K^n \), distinto del vector cero, es eigenvector de \( A \) si existe un escalar \( \lambda \in K \) tal que
+
+\[
+A \mathbf{X} = \lambda \mathbf{X}.
+\]
+
+Para encontrar los eigenvalores, se resuelve la ecuación característica
+
+\[
+\det(A - \lambda I) = 0,
+\]
+
+donde \( I \) es la matriz identidad. Los valores de \( \lambda \) que satisfacen esta ecuación son los eigenvalores de \( A \).
+
+\vspace{0.5cm}
+Los eigenvectores asociados a un eigenvalor \( \lambda \) forman un subespacio vectorial llamado \textbf{eigenespacio} o subespacio propio correspondiente a \( \lambda \), definido como 
+
+\[
+E_\lambda = \{ \mathbf{x} \in V \setminus \{0\} : (A - \lambda I) \mathbf{x} = 0 \}.
+\]
+
+Estos eigenvalores \( \lambda \) tomarán valores escalares dentro de los números complejos \(\mathbb{C}\) siendo este el campo \( K \) anteriormente mencionado.
+
+\subsection*{Sistema Dinámico Lineal}
+Un sistema dinámico lineal de dimensión \( n \) se describe por la ecuación diferencial autónoma con parámetro \( t \)
+
+\[
+\frac{d\mathbf{X}}{dt} = F(\mathbf{X}) = A  \mathbf{X},
+\]
+
+\vspace{0.5cm}
+Dado un estado inicial \(\mathbf{X}_0 = \mathbf{X}(0) \in X\), la solución de la ecuación diferencial lineal viene dada por
+
+\[
+\mathbf{X}(t) = e^{A t} \mathbf{X}_0,
+\]
+
+donde \(e^{A t}\) es la matriz exponencial definida por la serie de potencias
+
+\[
+e^{A t} = \sum_{k=0}^\infty \frac{(A t)^k}{k!}.
+\]
+
+Si la matriz \(A\) es diagonalizable, es decir, existen eigenvalores \(\lambda_1, \lambda_2, \ldots, \lambda_n\) y eigenvectores linealmente independientes \(\mathbf{v}_1, \mathbf{v}_2, \ldots, \mathbf{v}_n\) tales que
+
+\[
+A \mathbf{v}_i = \lambda_i \mathbf{v}_i, \quad i=1,2,\ldots,n,
+\]
+
+entonces la solución puede expresarse como combinación lineal de las soluciones particulares asociadas a cada eigenpar:
+
+\[
+\mathbf{X}(t) = c_1 e^{\lambda_1 t} \mathbf{v}_1 + c_2 e^{\lambda_2 t} \mathbf{v}_2 + \cdots + c_n e^{\lambda_n t} \mathbf{v}_n,
+\]
+
+donde los coeficientes \(c_i\) se determinan a partir de la condición inicial \(\mathbf{x}_0\) mediante la descomposición
+
+\[
+\mathbf{x}_0 = c_1 \mathbf{v}_1 + c_2 \mathbf{v}_2 + \cdots + c_n \mathbf{v}_n.
+\]
+
+Los eigenvalores y eigenvectores son herramientas fundamentales para el análisis de estabilidad lineal, ya que la naturaleza de los eigenvalores (sus partes reales e imaginarias) determinan el comportamiento y estabilidad de un sistema dinámico. Nótese que \( c_i e^{\lambda_i t} \in \mathbb{C} \), \textbf{ya no es una matriz}.
+
+
+\subsection*{Sistema Dinámico No Lineal}
+
+En un sistema dinámico no lineal, la función de evolución \( F(\mathbf{x}) \) es distinta de la forma lineal \( A \mathbf{x} \). Es decir, \( F(\mathbf{x}) \neq A \mathbf{x} \), y puede estar compuesta por funciones no lineales tales como funciones trigonométricas, polinomiales, exponenciales, logarítmicas, o incluso combinaciones de estas mediante suma, resta, multiplicación o división.
+
+\vspace{0.5cm}
+\textbf{Ejemplos  de funciones no lineales en sistemas dinámicos bidimensionales incluyen:}
+
+\[
+F(\mathbf{X}) = (\sin(x_1) ,  x_2^2)
+\]
+
+\[
+F(\mathbf{X}) = (e^{x_2} ,  \log(x_1 + 1))
+\]
+
+\[
+F(\mathbf{X}) = (x_1*x_2 ,  \cos(x_1))
+\]
+
+
+
+\subsection*{Existencia y Unicidad}
+
+En el estudio de sistemas dinámicos, el teorema de existencia y unicidad garantizan que, bajo las \textbf{Condiciones de Lipschitz}, las soluciones de las ecuaciones diferenciales que los describen están bien definidas y son únicas.
+\vspace{0.5cm}
+El Teorema de Existencia y Unicidad garantiza que, si dos soluciones de un sistema dinámico comparten un punto común en un instante dado, entonces dichas soluciones coinciden en un intervalo alrededor de ese instante. En consecuencia, dos soluciones distintas no pueden intersectarse en un mismo punto del espacio de estados en el mismo tiempo. Esto implica que las trayectorias de un sistema dinámico no se cruzan, asegurando que cada estado inicial determina una única evolución temporal del sistema.
+\subsubsection*{Condición de Lipschitz}
+Sea \( f: M \to N \) una función entre espacios métricos \((M, d_M)\) y \((N, d_N)\). Decimos que \( f \) es \textbf{Lipschitz continua} o que satisface una \textbf{condición de Lipschitz} si existe una constante \( K > 0 \) tal que para todo \( x, y \in M \) se cumple
+
+\[
+d_N(f(x), f(y)) \leq K \, d_M(x, y).
+\]
+
+La constante \( K \) se denomina la \textbf{constante de Lipschitz} de la función \( f \).
+
+\vspace{0.5cm}
+En el caso particular de funciones definidas sobre espacios euclídeos, esta condición se expresa como
+
+\[
+\| f(x) - f(y) \| \leq K \| x - y \|, \quad \forall x, y \in \mathbb{R}^n,
+\]
+
+donde \( \| \cdot \| \) es alguna norma en el espacio.
+
+Esta condición implica que la función no puede variar más rápido que una constante multiplicada por la distancia entre puntos, garantizando una forma fuerte de continuidad conocida como continuidad Lipschitziana. Es una hipótesis fundamental para asegurar unicidad en problemas de valor inicial para ecuaciones diferenciales.
+
+\subsubsection*{Teorema de Picard--Lindelöf en Sistemas Dinamicos}
+
+Sea \( D \subseteq \mathbb{R} \times \mathbb{R}^n \) un dominio abierto que contiene el punto inicial \( (t_0, \mathbf{X}_0) \). Consideremos el problema de valor inicial
+
+\[
+\begin{cases}
+\displaystyle \frac{d\mathbf{X}}{dt} = \mathbf{F}(t, \mathbf{X}), \\
+\displaystyle \mathbf{X}(t_0) = \mathbf{X}_0,
+\end{cases}
+\]
+
+donde la función \( \mathbf{F}: D \to \mathbb{R}^n \) cumple:
+
+\begin{enumerate}
+    \item \( \mathbf{F} \) es continua en \( D \).
+    \item \( \mathbf{F} \) satisface la condición de Lipschitz respecto a \( \mathbf{X} \) en \( D \), es decir, existe \( L > 0 \) tal que para todo \( (t, \mathbf{X}_1), (t, \mathbf{X}_2) \in D \),
+    \[
+    \| \mathbf{F}(t, \mathbf{X}_1) - \mathbf{F}(t, \mathbf{X}_2) \| \leq L \| \mathbf{X}_1 - \mathbf{X}_2 \|.
+    \]
+\end{enumerate}
+
+Bajo estas condiciones, existe un intervalo abierto \( I = (t_0 - h, t_0 + h) \), con \( h > 0 \), y una única función \( \mathbf{X}: I \to \mathbb{R}^n \) que es solución del problema de valor inicial. Además, \( \mathbf{x} \) es continua y diferenciable en \( I \).
+
+
+\subsection*{Análisis de estabilidad lineal general}
+
+\subsubsection*{Puntos Fijos}
+ 
+Dado un sistema dinámico \(\frac{d\mathbf{X}}{dt}\), un punto \(\mathbf{X}^* \in \mathbb{R}^n\) es \textbf{punto fijo} si satisface 
+
+\[
+\mathbf{F}(\mathbf{X}^*) = \mathbf{0},
+\]
+
+es decir,
+
+\[
+f_1(\mathbf{X}^*) = 0, \quad f_2(\mathbf{X}^*) = 0, \quad \ldots, \quad f_n(\mathbf{X}^*) = 0.
+\]
+
+Esto implica que, si el sistema inicia en \(\mathbf{X}^*\), permanecerá en ese estado para todo tiempo \(t\).
+
+
+\subsubsection*{Perturbaciones}
+Sea \(\mathbf{X}^* \in \mathbb{R}^n\) un punto fijo y \(\varepsilon > 0\), definimos la \textbf{perturbación} \(\boldsymbol{\eta}(t)\) como la diferencia entre el estado del sistema \(\mathbf{X}(t)\) y el punto fijo \(\mathbf{X}^*\):
+
+\[
+\boldsymbol{\eta}(t) = \mathbf{X}(t) - \mathbf{X}^*
+\]
+\[
+\|\boldsymbol{\eta}(t)\|<\varepsilon
+\]
+
+\[
+\lim_{\varepsilon \to 0} \|\boldsymbol{\eta}(t)\| = 0.
+\]
+
+La dinámica de la perturbación viene dada por
+
+\[
+\frac{d\boldsymbol{\eta}}{dt} = \frac{d\mathbf{X}}{dt} = \mathbf{F}(\mathbf{X}) = \mathbf{F}(\mathbf{X}^* + \boldsymbol{\eta}).
+\]
+
+Realizando una expansión en serie de Taylor de \(\mathbf{F}\) alrededor de \(\mathbf{x}^*\), y considerando términos hasta primer orden
+
+\[
+\mathbf{F}(\mathbf{X}^* + \boldsymbol{\eta}) \approx \mathbf{F}(\mathbf{X}^*) + D\mathbf{F}(\mathbf{X}^*) \cdot \boldsymbol{\eta} + \mathcal{O}(\|\boldsymbol{\eta}\|^2).
+\]
+
+Como \(\mathbf{F}(\mathbf{X}^*) = \mathbf{0}\) y \(\mathcal{O}(\|\boldsymbol{\eta}\|^2) \approx 0
+\), la ecuación para la perturbación se puede tomar como:
+
+\[
+\frac{d\boldsymbol{\eta}}{dt} = D\mathbf{F}(\mathbf{x}^*) \cdot \boldsymbol{\eta},
+\]
+
+donde \(D\mathbf{F}(\mathbf{x}^*)\) es la matriz jacobiana:
+\[
+D\mathbf{F}(\mathbf{X}^*) =
+\begin{bmatrix}
+\frac{\partial f_1}{\partial x_1}(\mathbf{X}^*) & \frac{\partial f_1}{\partial x_2}(\mathbf{X}^*) & \cdots & \frac{\partial f_1}{\partial x_n}(\mathbf{X}^*) \\
+\frac{\partial f_2}{\partial x_1}(\mathbf{X}^*) & \frac{\partial f_2}{\partial x_2}(\mathbf{X}^*) & \cdots & \frac{\partial f_2}{\partial x_n}(\mathbf{X}^*) \\
+\vdots & \vdots & \ddots & \vdots \\
+\frac{\partial f_n}{\partial x_1}(\mathbf{X}^*) & \frac{\partial f_n}{\partial x_2}(\mathbf{X}^*) & \cdots & \frac{\partial f_n}{\partial x_n}(\mathbf{X}^*)
+\end{bmatrix}.
+\]
+
+Asi la perturbacion al rededor de un punto fijo es de la forma \(
+\frac{d\boldsymbol{\eta}}{dt} = A \cdot \eta
+\) ecuación característica de un sistema dinámico lineal por lo que podemos obtener vectores y valores propios a la matriz jacobiana en \(\mathbf{X}^*\).
+
+\subsubsection*{Clasificación de Puntos Fijos}
+
+Los sistemas dinámicos no lineales se comportan localmente en torno a sus puntos fijos, de manera análoga a sistemas lineales. Por ello, en esta sección procedemos a clasificar dichos puntos fijos en función de los valores propios \(\lambda_i\) de la \textbf{matriz jacobiana} evaluada en el punto de equilibrio \(\mathbf{x}^*\).
+
+\vspace{0.5cm}
+
+\textbf{Nota:} En el caso de sistemas dinámicos lineales, la matriz jacobiana coincide con la matriz de coeficientes \(A\). Por simplicidad y para unificar la notación en el estudio de sistemas lineales y no lineales, denotaremos a la matriz jacobiana simplemente como \(A\).
+
+\vspace{0.5cm}
+
+A la matriz \(A\) le corresponden los valores propios \(\lambda_i\) y los vectores propios \(\mathbf{v}_i\). Además, recordamos que la solución general para la evolución del sistema de ecuaciones diferenciales se puede expresar como:
+
+\[
+\mathbf{X}(t) = c_1 e^{\lambda_1 t} \mathbf{v}_1 + c_2 e^{\lambda_2 t} \mathbf{v}_2 + \cdots + c_n e^{\lambda_n t} \mathbf{v}_n,
+\]
+
+donde \(\lambda_i \in \mathbb{C}\). De este modo, los términos exponenciales pueden descomponerse como
+
+\[
+e^{\lambda_i t} = e^{a_i t} \cdot e^{i b_i t} = e^{a_i t} \left( \cos(b_i t) + i \sin(b_i t) \right),
+\]
+
+siendo \(a_i\) y \(b_i\) la parte real e imaginaria de \(\lambda_i\), respectivamente.
+
+Cuando se cumple que
+
+\[
+a_i \neq 0 \quad \forall i,
+\]
+
+decimos que el punto de equilibrio \(\mathbf{x}^*\) asociado a los valores propios \(\lambda_i\) es un punto fijo hiperbólico.
+
+La siguiente tabla y gráficas contienen la clasificación de puntos fijos en espacios bidimensionales:
+
+\newpage
+
+\begin{table}[h!]
+\centering
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{|>{\centering\arraybackslash}m{3.5cm}|
+                >{\centering\arraybackslash}m{5.5cm}|
+                >{\centering\arraybackslash}m{3cm}|}
+\hline
+\textbf{Tipo} & \(\boldsymbol{\lambda}\) & \textbf{Estabilidad} \\
+\hline
+Nodo estable & \(\lambda_{1,2} < 0,\ \text{Im}(\lambda_{1,2}) = 0\) & Estable \\
+Nodo inestable & \(\lambda_{1,2} > 0,\ \text{Im}(\lambda_{1,2}) = 0\) & Inestable \\
+Punto silla & \(\lambda_1 < 0,\ \lambda_2 > 0,\text{Im}(\lambda_{1,2}) = 0\) & Semiestable \\ & (o viceversa) & \\
+Nodo degenerado estable & \(\lambda_1 = \lambda_2 < 0,\ \text{Im}(\lambda_{1,2}) = 0\) & Estable\\ & (A no diagonalizable) & \\
+Nodo degenerado inestable & \(\lambda_1 = \lambda_2 > 0,\ \text{Im}(\lambda_{1,2}) = 0\) & Inestable\\ & (A no diagonalizable) &   \\
+Centro & \(\lambda_{1,2} = \pm i\omega\) & Neutra \\ & & (no linealmente estable) \\
+Estrella estable & \(\lambda_1 \neq \lambda_2 < 0,\ \text{Im}(\lambda_{1,2}) = 0\) & Estable \\ & (A diagonalizable) & \\
+Estrella inestable & \(\lambda_1 \neq \lambda_2 > 0,\ \text{Im}(\lambda_{1,2}) = 0\) & Inestable \\ & (A diagonalizable) & \\
+Línea de equilibrio & Uno o más \(\lambda = 0\) & Indeterminada \\ &   & (requiere análisis no lineal) \\
+Espiral estable & \(\text{Re}(\lambda_{1,2}) < 0,\ \text{Im}(\lambda_{1,2}) \neq 0\) & Estable \\
+Espiral inestable & \(\text{Re}(\lambda_{1,2}) > 0,\ \text{Im}(\lambda_{1,2}) \neq 0\) & Inestable \\
+\hline
+\end{tabular}
+\caption{Clasificación de puntos de equilibrio según valores propios}
+\end{table}
+
+
+\begin{figure}[htbp]
+    \centering
+
+    % Fila 1
+    \begin{minipage}{0.30\textwidth}
+        \centering
+        \includegraphics[width=0.8\linewidth]{Puntos Fijos/Nodo_atractor.png}
+        \caption*{(a) Nodo estable}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.30\textwidth}
+        \centering
+        \includegraphics[width=0.8\linewidth]{Puntos Fijos/Nodo_repulsor.png}
+        \caption*{(b) Nodo inestable}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.30\textwidth}
+        \centering
+        \includegraphics[width=0.8\linewidth]{Puntos Fijos/Nodo_Silla.png}
+        \caption*{(c) Punto silla}
+    \end{minipage}
+
+    \vspace{0.3cm}
+
+    % Fila 2
+    \begin{minipage}{0.30\textwidth}
+        \centering
+        \includegraphics[width=0.8\linewidth]{Puntos Fijos/Nodo_Degenerado.png}
+        \caption*{(d) Nodo degenerado estable}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.30\textwidth}
+        \centering
+        \includegraphics[width=0.8\linewidth]{Puntos Fijos/Nodo_degenerado_repulsor.png}
+        \caption*{(e) Nodo degenerado inestable}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.30\textwidth}
+        \centering
+        \includegraphics[width=0.8\linewidth]{Puntos Fijos/Ciclos_Limite.png}
+        \caption*{(f) Centro}
+    \end{minipage}
+
+    \vspace{0.3cm}
+
+    % Fila 3
+    \begin{minipage}{0.30\textwidth}
+        \centering
+        \includegraphics[width=0.8\linewidth]{Puntos Fijos/Nodo_Estrella_atractor.png}
+        \caption*{(g) Foco estable}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.30\textwidth}
+        \centering
+        \includegraphics[width=0.8\linewidth]{Puntos Fijos/Nodo_Estrella_repulsor.png}
+        \caption*{(h) Foco inestable}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.30\textwidth}
+        \centering
+        \includegraphics[width=0.8\linewidth]{Puntos Fijos/linea_equilibrio.png}
+        \caption*{(i) Línea de equilibrio}
+    \end{minipage}
+
+    \vspace{0.3cm}
+
+    % Fila 4 (última fila con 2 imágenes centradas)
+    \begin{minipage}{0.3\textwidth}
+        \centering
+        \includegraphics[width=0.8\linewidth]{Puntos Fijos/Espiral_atractor.png}
+        \caption*{(j) Espiral estable}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.3\textwidth}
+        \centering
+        \includegraphics[width=0.8\linewidth]{Puntos Fijos/Espiral_Repulsor.png}
+        \caption*{(k) Espiral inestable}
+    \end{minipage}
+
+    \caption{Gráficas de tipos de puntos fijos}
+    \label{fig:puntosfijos}
+\end{figure}
+
+\newpage
+
+
+\subsection*{Teorema de Poincaré–Bendixson}
+
+Considérese el sistema autónomo en el plano:
+\[
+\frac{dx}{dt} = f(x, y), \quad \frac{dy}{dt} = g(x, y),
+\]
+donde \( f \) y \( g \) son funciones de clase \( C^1 \) definidas en un conjunto abierto \( U \subset \mathbb{R}^2 \). Sea \( \phi(t, \mathbf{X}_0) \) la trayectoria del sistema con condición inicial \( \mathbf{X}_0 \in U \).
+
+Supóngase que existe un conjunto compacto \( R \subset U \) tal que:
+\begin{itemize}
+    \item[(i)] \( R \) es invariante positivamente, es decir, si \( \mathbf{X}_0 \in R \), entonces \( \phi(t, \mathbf{X}_0) \in R \) para todo \( t \geq 0 \),
+    \item[(ii)] la trayectoria \( \phi(t, \mathbf{X}_0) \) permanece en \( R \) para todo \( t \geq 0 \),
+    \item[(iii)] el conjunto límite omega de \( \mathbf{X}_0 \),
+    \[
+    \omega(\mathbf{X}_0) = \left\{ \mathbf{p} \in \mathbb{R}^2 : \exists\, t_n \to \infty \text{ tal que } \phi(t_n, \mathbf{X}_0) \to \mathbf{p} \right\},
+    \]
+    no contiene puntos de equilibrio.
+\end{itemize}
+Entonces, \( \omega(\mathbf{X}_0) \) es una órbita periódica cerrada.
+
+\vspace{0.5cm}
+
+\noindent A partir de este resultado se deducen los siguientes corolarios:
+
+\begin{corollary}
+Si en el conjunto \( R \) existe un único punto de equilibrio \( \mathbf{p}_e \), entonces el conjunto límite \( \omega(\mathbf{X}_0) \) es igual a \( \{ \mathbf{p}_e \} \) o a una órbita periódica cerrada.
+\end{corollary}
+
+\begin{corollary}
+En todo sistema autónomo suave en el plano, si una trayectoria es acotada para \( t \geq 0 \), entonces su comportamiento asintótico se limita a:
+\begin{itemize}
+    \item un punto de equilibrio,
+    \item una órbita periódica, o
+    \item una unión finita de órbitas conectando puntos de equilibrio.
+\end{itemize}
+En particular, el comportamiento caótico no es posible en sistemas bidimensionales suaves.
+\end{corollary}
+
+\begin{corollary}
+Si una trayectoria \( \phi(t, \mathbf{X}_0) \) permanece en un conjunto compacto \( R \subset U \) y el conjunto \( \omega(\mathbf{X}_0) \) no contiene puntos críticos, entonces \( \omega(\mathbf{X}_0) \) es necesariamente una órbita periódica cerrada contenida en \( R \).
+\end{corollary}
+
+\subsection{Sistema De Dixon}
+Como se mencionó anteriormente, el sistema de Dixon ha sido utilizado para modelar campos magnéticos en estrellas de neutrones. Una de sus características más relevantes es la singularidad en el origen. El sistema está dado por las siguientes ecuaciones diferenciales:
+
+\[
+\begin{cases}
+\displaystyle \frac{dm}{dp} = m \left( \frac{n}{m^2 + n^2} - 0.3 \right), \\[10pt]
+\displaystyle \frac{dn}{dp} = n \left( \frac{n}{m^2 + n^2} - 0.7 \right) - 0.3.
+\end{cases}
+\]
+
+
+\begin{figure}[htbp]
+    \centering
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Puntos Fijos/Dixon/trayectoria_dixon.png}
+        \caption*{(a) Evolución del sistema de Dixon}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Puntos Fijos/Dixon/campo_vectorial_dixon.png}
+        \caption*{(b) Campo vectorial del sistema de Dixon}
+    \end{minipage}
+    
+    \label{fig:comparacion}
+\end{figure}
+
+Este sistema posee dos puntos fijos:
+
+\[
+\dot{m} = 0, \quad \dot{n} = 0 \quad \Rightarrow \quad (0,0) \quad \text{y} \quad (0,1).
+\]
+
+\begin{figure}[htbp]
+    \centering
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Puntos Fijos/Dixon/Curvas_de_nivel_Dixon.png}
+        \caption*{Gráfica de curvas de nivel y puntos fijos}
+    \end{minipage}
+\end{figure}
+
+La matriz Jacobiana asociada al sistema es:
+
+\[
+J(m,n) =
+\begin{bmatrix}
+\displaystyle \frac{-m^2 n + n^3}{(m^2 + n^2)^2} - 0.3 & \displaystyle \frac{m(m^2 - n^2)}{(m^2 + n^2)^2} \\[10pt]
+\displaystyle \frac{-2mn^2}{(m^2 + n^2)^2} & \displaystyle \frac{2m^2 n}{(m^2 + n^2)^2} - 0.7
+\end{bmatrix}
+\]
+\newpage
+Al evaluar la matriz Jacobiana del sistema de Dixon en el punto fijo \( (0,1) \), obtenemos:
+
+\[
+J(0,1) =
+\begin{bmatrix}
+0.7 & 0 \\
+0 & -0.7
+\end{bmatrix}
+\]
+
+Los valores propios (autovalores) asociados a esta matriz son:
+
+\[
+\lambda_1 = 0.7, \quad \lambda_2 = -0.7
+\]
+
+y los vectores propios correspondientes resultan ser la base canónica:
+
+\[
+\mathbf{v}_1 = \begin{bmatrix} 1 \\ 0 \end{bmatrix}, \quad \mathbf{v}_2 = \begin{bmatrix} 0 \\ 1 \end{bmatrix}
+\]
+
+La presencia de un valor propio positivo y otro negativo indica que el punto \( (0,1) \) es un \textbf{punto silla}. En este tipo de equilibrio, el sistema es inestable: existen trayectorias que se alejan del punto fijo a lo largo de una dirección (la asociada a \( \lambda_1 > 0 \)) y trayectorias que se acercan a lo largo de la otra dirección (la asociada a \( \lambda_2 < 0 \)).
+
+\begin{figure}
+    \centering
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Puntos Fijos/Dixon/Punto_fijo_dixon.png}
+        \caption*{Gráfica del sistema local en \((0,1)\)}
+    \end{minipage}
+\end{figure}
+
+Al evaluar nuestra matriz jacobiana en \((0,0)\) nos dan números que tienden al infinito, dependiendo de la dirección con la que abordemos, por lo que no es posible utilizar un análisis de estabilidad lineal como lo habíamos hecho.
+
+\newpage
+
+\subsection{Sistema De Dixon Modificado}
+
+El siguiente sistema dinámico ha sido diseñado para remover la singularidad en el origen del sistema de Dixon mediante la incorporación de pequeños términos constantes en los denominadores. Esto permite un análisis continuo en todo el plano:
+
+\[
+\begin{cases}
+\displaystyle \frac{du}{dp} = u \left( \frac{v}{0.0001 + u^2 + v^2} - 0.3 \right), \\[10pt]
+\displaystyle \frac{dv}{dp} = v \left( \frac{v}{0.000001 + u^2 + v^2} - 0.7 \right) - 0.3.
+\end{cases}
+\]
+
+
+\begin{figure}[htbp]
+    \centering
+    \begin{minipage}{0.3\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Dixon Modificado/campo_vectorial_dixon_modificado.png}
+        \caption*{(a) Campo vectorial del sistema en un dominio amplio}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.3\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Dixon Modificado/trayectoria_Izq_dixon_modificado.png}
+        \caption*{(b) Trayectoria Izquierda Dixon modificado}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.3\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Dixon Modificado/trayectoria_Der_dixon_modificado.png}
+        \caption*{(c) Trayectoria Derecha Dixon modificado}
+    \end{minipage}
+\end{figure}
+
+
+La matriz Jacobiana del sistema tomando \( a = 0.0001 \) y \( b = 0.000001 \)
+\[
+J(u,v) = \begin{bmatrix}
+\displaystyle \frac{v(a + u^2 + v^2) - 0.3(a + u^2 + v^2)^2 - 2u^2 v}{(a + u^2 + v^2)^2}
+&
+\displaystyle \frac{u(a + u^2 - v^2)}{(a + u^2 + v^2)^2}
+\\[12pt]
+\displaystyle -\frac{2uv^2}{(b + u^2 + v^2)^2}
+&
+\displaystyle \frac{2v(b + u^2) - 0.7(b + u^2 + v^2)^2}{(b + u^2 + v^2)^2}
+\end{bmatrix}
+\]
+
+Este sistema posee un punto silla similar a que tenemos en al sistema de Dixon, obteniéndolo al igualar las derivadas a cero:
+
+\[
+\dot{u} = 0, \quad \dot{v} = 0 \quad \Rightarrow \quad (u,v) = (0,1).
+\]
+
+
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.5\textwidth]{Dixon Modificado/campo_vectorial_punto_fijo.png}
+    \caption*{Campo de vectores en la vecindad inmediata de \( (0,1) \), confirmando la geometría tipo silla.}
+\end{figure}
+
+
+Sin embargo al remover la singularidad en el origen se generan dos puntos al agregar los parametros  \(a, b\). Al considerar \( u = 0 \) y resolver la ecuación de \( \dot{v} = 0 \) en un rango extremadamente estrecho de \( v \).
+
+Los puntos fijos hallados son:
+
+\[
+(0, -0.00065394) \quad \text{y} \quad (0, 0.00065537)
+\]
+
+\begin{figure}[htbp]
+    \centering
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Dixon Modificado/Dixon_modificado_origen.png}
+        \caption*{Campo vectorial local del sistema de Dixon modificado en el origen}
+    \end{minipage}
+    \hfill
+    
+\end{figure}
+
+al hacer un análisis de estabilidad, obtenemos que el punto inferior es estable, mientras que el superior es inestable como se aprecia a continuacion:
+
+\newpage
+
+\paragraph{Punto de equilibrio \( P_1 = (0,\ -0.000654) \):}
+
+\begin{itemize}
+    \item \textbf{Matriz Jacobiana:}
+    \[
+    A(P_1) =
+    \begin{bmatrix}
+    -6.812 & 0 \\
+    0 & -642.388
+    \end{bmatrix}
+    \]
+
+    \item \textbf{Valores propios:}
+    \[
+    \lambda_1 = -6.812, \quad \lambda_2 = -642.388
+    \]
+
+    \item \textbf{Vectores propios:}
+    \[
+    \vec{v}_1 =
+    \begin{bmatrix}
+    1 \\
+    0
+    \end{bmatrix}, \quad
+    \vec{v}_2 =
+    \begin{bmatrix}
+    0 \\
+    1
+    \end{bmatrix}
+    \]
+\end{itemize}
+
+\vspace{1em}
+
+\paragraph{Punto de equilibrio \( P_2 = (0,\ 0.000655) \):}
+
+\begin{itemize}
+    \item \textbf{Matriz Jacobiana:}
+    \[
+    A(P_2) =
+    \begin{bmatrix}
+    6.222 & 0 \\
+    0 & 640.793
+    \end{bmatrix}
+    \]
+
+    \item \textbf{Valores propios:}
+    \[
+    \lambda_1 = 6.222, \quad \lambda_2 = 640.793
+    \]
+
+    \item \textbf{Vectores propios:}
+    \[
+    \vec{v}_1 =
+    \begin{bmatrix}
+    1 \\
+    0
+    \end{bmatrix}, \quad
+    \vec{v}_2 =
+    \begin{bmatrix}
+    0 \\
+    1
+    \end{bmatrix}
+    \]
+\end{itemize}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Dixon Modificado/curvas_nulas_dixon_modificado.png}
+        \caption*{Curvas nulas del sistema Dixon modificado}
+    \end{minipage}
+\end{figure}
+
+Como se puede observar en las Figuras 22 y 17, los campos vectoriales del modelo de Dixon y su versión modificada son prácticamente indistinguibles. Sin embargo, al analizar las Figuras 13, 18 y 19, se aprecia que la evolución del sistema cambia significativamente. En el modelo de Dixon modificado, dadas condiciones iniciales en la región derecha o izquierda (\( u > 0 \) o \( u < 0 \)), la trayectoria del sistema permanece confinada en dicha región. En contraste, en el modelo de Dixon original, las trayectorias oscilan entre ambas regiones.
+
+\newpage
+
+\subsection{Sistemas Tridimensionales}
+
+Los sistemas dinámicos tridimensionales describen la evolución en el tiempo de tres variables interrelacionadas, representándose en un espacio de fases de dimensión tres. Se modelan mediante un sistema de tres ecuaciones diferenciales:
+
+\[
+\begin{cases}
+\displaystyle \frac{dx_1}{dt} = f(x_1, x_2, x_3), \\[10pt]
+\displaystyle \frac{dx_2}{dt} = g(x_1, x_2, x_3), \\[10pt]
+\displaystyle \frac{dx_3}{dt} = h(x_1, x_2, x_3).
+\end{cases}
+\]
+
+A diferencia de los sistemas bidimensionales, los sistemas tridimensionales pueden exhibir caos determinista y atractores extraños, siendo fundamentales para el estudio de la dinámica no lineal. Ejemplos clásicos de este comportamiento incluyen los sistemas de Lorenz y Rössler.
+
+
+\subsubsection*{Caos}
+
+En el estudio de sistemas dinámicos continuos autónomos, el comportamiento caótico requiere ciertas condiciones estructurales que no se presentan en espacios de dos dimensiones. Uno de los resultados más relevantes en esta materia es el \textit{teorema de Poincaré-Bendixson}, el cual impone severas restricciones sobre la dinámica posible en sistemas planos.
+
+Como consecuencia de este teorema, cualquier órbita acotada en el plano que no converge a un punto de equilibrio necesariamente tiende a un ciclo límite u otra configuración periódica simple. Esto implica que los sistemas autónomos bidimensionales \textbf{no pueden presentar atractores extraños}, \textbf{no exhiben sensibilidad exponencial a las condiciones iniciales}, y en general \textbf{carecen de la complejidad dinámica necesaria para el caos}.
+
+En cambio, el caos en sentido estricto con propiedades como sensibilidad a condiciones iniciales, transitividad topológica y densidad de órbitas periódicas \textit{requiere al menos tres dimensiones} para manifestarse en sistemas continuos. En este tipo de sistemas, las trayectorias pueden plegarse y estirarse en el espacio de fases de manera que den lugar a estructuras complejas y evoluciones impredecibles.
+
+Para que un sistema dinámico pueda clasificarse rigurosamente como caótico, debe cumplir con ciertas propiedades fundamentales que reflejan su comportamiento complejo y aparentemente impredecible, a pesar de ser completamente determinista. Estas condiciones aseguran que el sistema no solo evoluciona de manera sensible, sino que lo hace con una estructura interna rica en dinámica global y local. A continuación se describen tres propiedades esenciales que, en conjunto, definen el caos en términos formales:
+
+\begin{enumerate}
+    \item \textbf{Sensibilidad a las condiciones iniciales.} Un sistema caótico presenta una alta sensibilidad a las condiciones iniciales, lo que significa que trayectorias que parten de puntos muy cercanos en el espacio de fases divergen exponencialmente con el tiempo. Aunque el sistema esté regido por leyes deterministas, cualquier pequeña incertidumbre en la condición inicial puede llevar a una evolución completamente distinta.
+
+    Esto implica que, en la práctica, el comportamiento del sistema es impredecible a largo plazo, ya que ninguna medición experimental es infinitamente precisa. La menor desviación en el estado inicial puede generar trayectorias futuras completamente distintas, imposibilitando predicciones detalladas más allá de cierto horizonte temporal.
+
+    Esta propiedad se expresa formalmente del siguiente modo:
+
+    \begin{quote}
+    Si existe \( \delta > 0 \) tal que, para todo \( \varepsilon > 0 \), se pueden encontrar dos puntos \( \mathbf{x}_0 \) y \( \mathbf{y}_0 \) del espacio de fases con \( \| \mathbf{x}_0 - \mathbf{y}_0 \| < \varepsilon \), pero cuya evolución cumple \( \| \phi^t(\mathbf{x}_0) - \phi^t(\mathbf{y}_0) \| > \delta \) para algún \( t > 0 \), entonces el sistema es sensible a las condiciones iniciales.
+    \end{quote}
+
+    Ejemplos famosos de estos sistemas dinamico son el modelo de Rossler y el modelo de Lorentz:
+
+    \begin{figure}[htbp]
+    \centering
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{Lyapunov/atractor_rossler.png}
+        \caption*{Evolución del Atractor de Rossler}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{Lyapunov/atractor_lorenz.png}
+        \caption*{Evolución del Atractor de Lorentz}
+    \end{minipage}
+    \end{figure}
+
+    Una consecuencia cuantitativa de esta sensibilidad es la aparición de \textit{exponentes de Lyapunov positivos}, que miden la velocidad promedio a la que se separan dos trayectorias inicialmente cercanas. Un valor positivo de este exponente implica que la separación crece exponencialmente con el tiempo, esta se obtiene mediante el siguiente analisis:
+\newpage
+    
+\subsection*{Exponentes de Lyapunov}
+
+
+Dado el sistema diferencial\(\frac{d\mathbf{X}}{dt}\) consideramos una condición inicial \( \mathbf{X}_0 \in \mathbb{R}^n \) y otra condición inicial perturbada \( \mathbf{Y}_0 \in \mathbb{R}^n \), tal que para algún \( \varepsilon > 0 \), se cumple:
+
+\[
+\| \mathbf{X}_0 - \mathbf{Y}_0 \| < \varepsilon \quad \text{y} \quad \mathbf{X}_0 \neq \mathbf{Y}_0.
+\]
+
+Definimos entonces:
+
+\begin{itemize}
+    \item \( \delta(0) = \| \mathbf{X}_0 - \mathbf{Y}_0 \| \), la distancia inicial entre ambos estados;
+    \item \( \delta(t) = \| \mathbf{X}(t) - \mathbf{Y}(t) \| \), la distancia entre las trayectorias en el tiempo \( t \), donde \( \mathbf{x}(t) \) y \( \mathbf{y}(t) \) son las soluciones del sistema con condiciones iniciales \( \mathbf{X}_0 \) y \( \mathbf{Y}_0 \), respectivamente.
+\end{itemize}
+
+En muchos sistemas dinámicos se observa que, durante un intervalo inicial de tiempo hasta cierto \( t_0 \), las trayectorias asociadas a condiciones iniciales cercanas evolucionan de manera similar. No obstante, transcurrido dicho umbral, las trayectorias comienzan a separarse de forma abrupta, lo que evidencia una fuerte sensibilidad a las condiciones iniciales.
+
+
+Este comportamiento sugiere que la distancia entre ambas soluciones, \( \delta(t) \) puede modelarse de manera aproximada mediante una ley de crecimiento exponencial:
+
+\[
+\delta(t) \approx \delta(t_0) e^{\lambda t},
+\]
+
+donde \( \lambda \) (NO es un valor propio) es un parámetro característico del sistema conocido como \textit{exponente de Lyapunov} .
+
+Este crecimiento no se mantiene indefinidamente. Existe un tiempo crítico \( t_c \) a partir del cual \( \delta(t) \) deja de crecer y alcanza un valor máximo determinado por la \textit{topología del sistema dinámico}. Este límite refleja que, aunque las trayectorias divergen, lo hacen dentro de un espacio de fases acotado.
+
+Partiendo de la ecuación anterior, al aplicar logaritmo natural en ambos lados obtenemos:
+
+\[
+\ln(\delta(t)) \approx \ln(\delta(t_0)) + \lambda t
+\]
+
+Que como podemos notar es similar a la ecuacion de una una recta con pendiente \(\lambda\).
+
+\begin{figure}[htbp]
+    \centering
+    \begin{minipage}{0.6\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Lyapunov/log_delta_vs_model.png}
+        \caption*{Modelo usando exponente de Lyapunov que describe la evolucion logaritmica de la distncia de entre trayectorias en el Atractor de Lorentz}
+    \end{minipage}
+\end{figure}
+
+
+De donde se obtiene una estimación puntual para \( \lambda \):
+
+\[
+\lambda \approx \frac{\ln(\delta(t)) - \ln(\delta(t_0))}{t} = \frac{\ln\left( \frac{\delta(t)}{\delta(t_0)} \right)}{t}
+\]
+
+Formalmente, la definición matemática del exponente de Lyapunov se expresa como el siguiente límite:
+
+\[
+\lambda = \lim_{t \to \infty} \lim_{\| \delta \mathbf{x}_0 \| \to 0} \frac{1}{t} \ln \left( \frac{ \| \delta \mathbf{x}(t) \| }{ \| \delta \mathbf{x}_0 \| } \right)
+\]
+
+
+\subsection*{Transitividad topológica.} 
+La transitividad topológica es una propiedad que se refiere a la capacidad de un sistema para evolucionar de manera que, con el tiempo, pueda acercarse arbitrariamente a cualquier región del espacio de fases, sin importar su punto de partida.
+
+De forma intuitiva, un sistema es topológicamente transitivo si puede mezclar su espacio de estados: a partir de cualquier zona, por pequeña que sea, su evolución eventualmente toca cualquier otra región del mismo espacio. Esto implica un alto grado de interconectividad dinámica.
+
+Formalmente, un sistema dinámico con flujo \( \phi^t \) sobre un espacio de fases \( X \) es \textit{topológicamente transitivo} si, para todo par de conjuntos abiertos no vacíos \( U, V \subset X \), existe un tiempo \( t  \) tal que:
+
+\[
+\phi^t(U) \cap V \neq \emptyset.
+\]
+
+Este enunciado, aunque simple, tiene profundas implicaciones: significa que hay al menos una trayectoria que parte de \( U \) y, después de algún tiempo, entra en \( V \). Si esto se cumple para todos los pares posibles de conjuntos abiertos, entonces no hay regiones aisladas en el comportamiento del sistema, cualquier porción del espacio tiene influencia potencial sobre cualquier otra.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{minipage}{0.31\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Lyapunov/Trans_topologica.png}
+        \caption*{Representación de la Transitividad Topológica}
+    \end{minipage}
+\end{figure}
+
+Desde el punto de vista del caos, esta propiedad excluye la posibilidad de que la dinámica esté confinada a subregiones disjuntas. Es decir, no hay compartimentos independientes donde el sistema evolucione sin interacción entre ellos. En lugar de eso, el sistema muestra una \textit{dinámica entrelazada}, donde las trayectorias son capaces de moverse por todo el espacio de fases, facilitando una evolución impredecible y compleja.
+
+La transitividad topológica no implica caos por sí sola, pero sí es una de las tres condiciones fundamentales (junto con la sensibilidad a las condiciones iniciales y la densidad de órbitas periódicas) que, en conjunto, constituyen una definición rigurosa de caos en el sentido de Devaney.
+
+\subsection*{Densidad de órbitas periódicas.} 
+Es la presencia ubicua de trayectorias periódicas en el espacio de fases del sistema, en el sentido de que estas se encuentran arbitrariamente cerca de cualquier punto del espacio.
+
+Formalmente, un sistema dinámico posee densidad de órbitas periódicas si, para todo punto \( \mathbf{x} \) del espacio de fases y para todo entorno abierto \( U \) que lo contenga, existe al menos un punto periódico \( \mathbf{p} \in U \). Es decir, las órbitas periódicas son densas: no forman un conjunto aislado, sino que están intrínsecamente entrelazadas con las trayectorias no periódicas.
+
+Esta propiedad implica que, aunque el sistema pueda presentar trayectorias caóticas, también contiene un número infinito de trayectorias que se repiten exactamente después de un tiempo finito. Lo esencial no es el tamaño o la visibilidad de estas órbitas, sino que su existencia se extiende a lo largo de todo el espacio de fases, indicando una estructura dinámica rica y compleja.
+
+En los sistemas caóticos, esta densidad permite aproximar cualquier trayectoria no periódica por una trayectoria periódica. Esto es especialmente útil para el análisis teórico y computacional de la dinámica global, ya que las órbitas periódicas son más accesibles y manejables.
+
+La densidad de órbitas periódicas, junto con la sensibilidad a las condiciones iniciales y la transitividad topológica, constituye uno de los tres pilares en la caracterización del caos según la definición de Devaney.
+
+
+    \paragraph*{Caos según Devaney}
+
+Sea \( (X, f) \) un sistema dinámico donde \( X \) es un espacio métrico completo y \( f: X \to X \) es una función continua. El sistema se dice \textit{caótico en el sentido de Devaney} si cumple simultáneamente las siguientes tres propiedades:
+
+\begin{enumerate}
+    \item \textbf{Sensibilidad a las condiciones iniciales.} Existe \( \delta > 0 \) tal que, para todo \( x \in X \) y para todo \( \varepsilon > 0 \), existe \( y \in X \) con \( \|x - y\| < \varepsilon \) y un entero \( n \in \mathbb{N} \) tal que:
+    \[
+    \|f^n(x) - f^n(y)\| > \delta.
+    \]
+
+    \item \textbf{Transitividad topológica.} Para todo par de conjuntos abiertos no vacíos \( U, V \subset X \), existe un entero \( n \in \mathbb{N} \) tal que:
+    \[
+    f^n(U) \cap V \neq \emptyset.
+    \]
+
+    \item \textbf{Densidad del conjunto de puntos periódicos.} El conjunto de puntos periódicos de \( f \), denotado por
+    \[
+    \text{Per}(f) = \{ x \in X \mid \exists n \in \mathbb{N},\ f^n(x) = x \},
+    \]
+    es denso en \( X \); es decir, para todo \( x \in X \) y todo \( \varepsilon > 0 \), existe \( p \in \text{Per}(f) \) tal que \( \|x - p\| < \varepsilon \).
+\end{enumerate}
+
+Bajo estas condiciones, el sistema presenta una dinámica determinista con comportamiento altamente complejo e impredecible a largo plazo. La coexistencia de inestabilidad local, estructura periódica global y conectividad topológica garantiza la presencia de caos de manera rigurosa.
+
+\end{enumerate}
+
+\newpage
+
+\subsubsection*{Atractores Extraños}
+ Tradicionalmente, estos atractores pueden ser puntos fijos, ciclos límite u órbitas periódicas, todos ellos caracterizados por comportamientos regulares y predecibles. Sin embargo, en ciertos sistemas complejos, las trayectorias no convergen a configuraciones simples, sino que se confinan a conjuntos de geometría intrincada y evolución caótica. A estos conjuntos se les denomina \textit{atractores extraños}.
+
+Un atractor extraño se distingue por dos características fundamentales: su estructura geométrica fractal y la presencia de una dinámica caótica sobre él. Aunque el sistema evoluciona de forma determinista, pequeñas variaciones en las condiciones iniciales generan trayectorias que se separan exponencialmente, recorriendo regiones del atractor con un comportamiento altamente complejo e impredecible. A pesar de esta inestabilidad, todas las trayectorias permanecen contenidas dentro de una región finita del espacio de fases, describiendo un orden subyacente dentro del aparente desorden.
+
+Este tipo de atractor es una de las manifestaciones más notables del caos determinista y aparece en diversos sistemas físicos, como el atractor de Lorenz o el circuito de Chua. 
+
+\bigskip
+
+Formalmente, sea \( (X, f) \) un sistema dinámico continuo o discreto definido sobre un espacio métrico completo \( X \). Un subconjunto no vacío \( A \subset X \) se denomina \textit{atractor extraño} si cumple las siguientes condiciones:
+
+\begin{enumerate}
+    \item \textbf{Invarianza}: el conjunto es invariante bajo la dinámica, es decir,
+    \[
+    f(A) = A.
+    \]
+
+    \item \textbf{Atracción asintótica}: existe una vecindad abierta \( U \supset A \) tal que para toda condición inicial \( x \in U \), la órbita converge hacia \( A \):
+    \[
+    \lim_{t \to \infty} d(f^t(x), A) = 0.
+    \]
+
+    \item \textbf{Compacidad y minimalidad}: el conjunto \( A \) es compacto y no existe un subconjunto propio de \( A \) que también satisfaga las dos propiedades anteriores.
+
+    \item \textbf{Estructura fractal}: el atractor posee una geometría no trivial, típicamente con dimensión de Hausdorff estrictamente mayor que su dimensión topológica. Esto refleja una auto-similitud interna, característica de los conjuntos fractales.
+
+    \item \textbf{Dinámica caótica en \( A \)}: la dinámica restringida a \( A \), es decir \( f|_A \), exhibe comportamiento caótico. Esto incluye sensibilidad a las condiciones iniciales, transitividad topológica y densidad de órbitas periódicas.
+\end{enumerate}
+
+Los atractores extraños representan de forma visual y estructural la esencia del caos determinista: una combinación de orden dinámico, inestabilidad local y riqueza geométrica en el espacio de fases.
+
+\subsection{Sistema De Chua}
+
+Es uno de los sistemas autónomos no lineales más simples capaces de generar caos determinista. Desde su propuesta por Leon Chua, se ha consolidado como un modelo experimental y numérico fundamental para el estudio de fenómenos característicos de los sistemas dinámicos no lineales.
+
+El circuito está compuesto por dos capacitores \( C_1 \) y \( C_2 \), una resistencia \( R \), una inductancia \( L \), y un componente no lineal conocido como el \textit{diodo de Chua}, cuya característica tensión-corriente se modela mediante una función por tramos. Este diodo, que puede construirse con amplificadores operacionales, introduce una resistencia negativa responsable del comportamiento no lineal del sistema.
+\begin{figure}[htbp]
+    \centering
+    \begin{minipage}{0.31\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Chua/Circuito_Chua.jpg}
+        \caption*{Circuito de Chua}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.31\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Chua/Diodo_Chua.jpg}
+        \caption*{Diodo de Chua}
+    \end{minipage}
+    \hfill
+\end{figure}
+
+
+El circuito se comporta como un oscilador amortiguado con realimentación no lineal, capaz de generar órbitas periódicas y atractores caóticos tipo mariposa. Su dinámica se describe mediante el siguiente sistema de ecuaciones diferenciales:
+
+\[
+\begin{aligned}
+\frac{dx}{dt} &= \alpha (y - x - h(x)), \\
+\frac{dy}{dt} &= x - y + z, \\
+\frac{dz}{dt} &= -\beta y- cz,
+\end{aligned}
+\]
+
+donde \( h(x) \) representa la función no lineal a trozos que modela el diodo de Chua.
+
+\begin{equation}
+    h(x) = x + bx + \frac{1}{2}(a - b)(|x + 1| - |x - 1|)
+\end{equation}
+\[
+h(x) =
+\begin{cases}
+x(1 + b) + (a - b), & x < -1 \\\\
+x(1 + a), & |x| \leq 1 \\\\
+x(1 + b) - (a - b), & x > 1
+\end{cases}
+\]
+su derivada:
+\[
+s=h'(x) =
+\begin{cases}
+1 + b, & x < -1 \\\\
+1 + a, & |x| \leq 1 \\\\
+1 + b, & x > 1
+\end{cases}
+\]
+\paragraph*{Puntos de equilibrio}
+
+Los puntos de equilibrio del sistema de Chua se obtienen al igualar a cero cada una de las ecuaciones del sistema:
+
+\[
+\dot{x} = 0, \quad
+\dot{y} = 0,\quad
+\dot{z} = 0
+\]
+
+Resolviendo el sistema, se obtiene:
+$$y = h(x), \quad z = -\dfrac{\beta}{c} y$$
+$$x = y - z =h(x)\left(1 + \frac{\beta}{c} \right)$$
+
+
+finalmente obteniendo tres puntos de equilibrio:
+
+\begin{equation}
+P_0 = (0,\ 0,\ 0), \qquad
+P_{\pm} = \left( \pm k(\beta + c),\ \pm kc,\ \mp k\beta \right)
+\end{equation}
+
+donde el parámetro $k$ se define como:
+
+\begin{equation}
+k = \frac{a - b}{\beta + b(\beta + c)}
+\end{equation}
+
+
+y los parametros $a$, $b$, $\alpha$, $\beta$, $c$ determinan la dinamica del sistema.
+
+\paragraph*{Matriz Jacobiana}
+
+
+La matriz Jacobiana \( A \) está definida como:
+
+\[
+A 
+=
+\begin{bmatrix}
+-\alpha s & \alpha & 0 \\\\
+1 & -1 & 1 \\\\
+0 & -\beta & -c
+\end{bmatrix}
+\]
+
+
+Esta matriz se evalúa en cada uno de los puntos de equilibrio \( P_0 \), \( P_+ \) y \( P_- \) utilizando el valor correspondiente de \( x \) para determinar el tramo adecuado de \( h'(x)=s \).
+
+Para el desarrollo de esta tesis, trabajaremos con los siguientes parámetros fijos del sistema de Chua, los cuales han sido seleccionados por su capacidad de generar dinámicas caóticas bien caracterizadas:
+
+\[
+\alpha = 7.0 \quad \beta = 10.0 \quad a = -0.28 \quad b = 0.56 \quad c = 0
+\]
+
+\paragraph*{Autovalores}
+
+
+\begin{itemize}
+    \item Para $P_0$, la matriz Jacobiana es:
+    \[
+    A(P_{0}) =
+    \begin{bmatrix}
+    -5.04 & 7.0 & 0 \\
+    1 & -1 & 1 \\
+    0 & -10.0 & 0
+    \end{bmatrix}
+    \]
+    cuyos autovalores son:
+    \[
+    \lambda_1 \approx -6.08, \quad
+    \lambda_{2,3} \approx 0.020 \pm 2.88i
+    \]
+
+    \item Para $P_{\pm}$, la matriz Jacobiana es:
+    \[
+    A(P_{\pm})  =
+    \begin{bmatrix}
+    -10.92 & 7.0 & 0 \\
+    1 & -1 & 1 \\
+    0 & -10.0 & 0
+    \end{bmatrix}
+    \]
+    cuyos autovalores son:
+    \[
+    \lambda_1 \approx -11.53, \quad
+    \lambda_{2,3} \approx -0.193 \pm 3.07i
+    \]
+\end{itemize}
+\begin{figure}[htbp]
+    \centering
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Chua/attractor_chua_3d.png}
+        \caption*{Atractor de Chua}
+    \end{minipage}
+\end{figure}
+
+\section{Acoplamiento lineal}
+
+El \textit{acoplamiento lineal} es una de las formas más simples de interacción entre dos o más sistemas dinámicos. En este tipo de acoplamiento, el efecto de un sistema sobre otro se introduce de manera proporcional a una o más de sus variables, sin términos no lineales ni funciones complejas.
+
+Supongamos que tenemos dos sistemas dinámicos, $x(t) \in \mathbb{R}^n$ y $y(t) \in \mathbb{R}^n$, con ecuaciones de la forma:
+
+\[
+\begin{aligned}
+\dot{x} &= f(x) + \epsilon (y - x) \\
+\dot{y} &= f(y) + \epsilon (x - y)
+\end{aligned}
+\]
+
+Aquí, $f: \mathbb{R}^n \to \mathbb{R}^n$ representa la dinámica interna de cada sistema (suponemos que ambos sistemas son idénticos), y el término $\epsilon (y - x)$ representa un \textit{acoplamiento lineal simétrico} con constante de acoplamiento $\epsilon > 0$.
+
+Este tipo de acoplamiento tiende a sincronizar los sistemas: mientras mayor sea $\epsilon$, más fuerte es la tendencia de las trayectorias de $x(t)$ y $y(t)$ a acercarse entre sí.
+
+De forma más general, si se acoplan $N$ sistemas, el modelo puede extenderse como:
+
+\[
+\dot{x}_i = f(x_i) + \epsilon \sum_{j=1}^{N} C_{ij}(x_j - x_i), \quad i = 1, \ldots, N
+\]
+
+donde $C \in \mathbb{R}^{N \times N}$ es una matriz de conectividad que determina cómo están interconectados los sistemas.
+
+\section{Metodología}
+
+\section{Resultados}
+
+\section{Conclusiones}
+
+% Bibliografía
+\begin{thebibliography}{99}
+\bibitem{CoronaMarin}
+Daniel Corona Marín, ``Sincronización entre dos cadenas de circuitos de Chua: Un enfoque entrópico,'' Tesis de Maestría, Universidad Michoacana de San Nicolás de Hidalgo, 2021.
+
+\bibitem{SerranoArevalo}
+Karla Ivonne Serrano Arévalo, ``Estudio numérico de la interacción de dos cadenas caóticas acopladas por un elemento no caótico,'' Tesis de Licenciatura, Universidad Michoacana de San Nicolás de Hidalgo, 2019.
+
+\bibitem{GarciaValdivia}
+Luis Manuel García Valdivia, ``Estudio de la dinámica de un sistema de partículas acopladas con disipación y ruido,'' Tesis de Licenciatura, Universidad Michoacana de San Nicolás de Hidalgo, 2020.
+
+\bibitem{RangelRecio}
+Irma Rangel Recio, ``Caos y desorden en el circuito de Chua,'' Tesis de Licenciatura, Universidad Michoacana de San Nicolás de Hidalgo, 2012.
+
+\bibitem{Strogatz2018}
+S. H. Strogatz,
+\newblock \emph{Nonlinear Dynamics and Chaos: With Applications to Physics, Biology, Chemistry, and Engineering},
+\newblock 2nd edition, CRC Press, 2018.
+
+\bibitem{Rivera2004}
+Rivera, J. H., Duque C, E., \& Avendaño, L. E. (2004). Síntesis de redes no lineales: el oscilador de Chua. \emph{Scientia et Technica}, 10(24), 103--106. Recuperado de \url{https://www.redalyc.org/pdf/849/84912053044.pdf}
+
+\bibitem{ArroyoCampos}
+Gabriel Arroyo Correa y Alicia Campos Hernández, ``Dinámica no lineal de un sistema basado en una variante del sistema de Dixon,'' Instituto Superior de Pátzcuaro y Universidad Michoacana de San Nicolás de Hidalgo, 2016. Disponible en: \url{https://es.scribd.com/document/591857750/cap-5-Fisico-Matematicas-y}
+
+\bibitem{Lay2016}
+D. C. Lay, S. R. Lay, y J. J. McDonald,
+\newblock \emph{Álgebra Lineal y sus Aplicaciones},
+\newblock 5ª edición, Pearson Educación, 2016.
+
+\end{thebibliography}
+
+\end{document}
